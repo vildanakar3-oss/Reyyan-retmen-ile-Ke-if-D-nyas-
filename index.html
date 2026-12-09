@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reyyan Öğretmen ile Keşif Dünyası</title>
+  <style>
+    :root {
+      --bg: #fff8eb;
+      --card: #ffffff;
+      --orange: #f97316;
+      --blue: #2563eb;
+      --green: #16a34a;
+      --purple: #7c3aed;
+      --pink: #ec4899;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding: 20px; min-height: 100vh; }
+    .container { max-width: 1050px; margin: 0 auto; }
+    
+    /* Header */
+    .header {
+      background: var(--card); border-radius: 20px; padding: 20px 25px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      box-shadow: 0 8px 25px rgba(249, 115, 22, 0.12); border: 2px solid #fed7aa; margin-bottom: 20px; gap: 15px;
+    }
+    .brand h1 { font-size: 1.6rem; color: var(--orange); }
+    .brand p { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+    .stats { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .badge { padding: 10px 16px; border-radius: 14px; font-weight: bold; font-size: 0.95rem; display: flex; align-items: center; gap: 6px; }
+    .badge-star { background: #fef9c3; color: #b45309; border: 1px solid #fde047; }
+    .badge-streak { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .btn-fs { background: var(--blue); color: #fff; border: none; padding: 10px 16px; border-radius: 12px; cursor: pointer; font-weight: 600; }
+    .btn-fs:hover { opacity: 0.9; }
+
+    /* Navigation Tabs */
+    .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .tab-btn {
+      background: var(--card); border: 2px solid #e2e8f0; border-radius: 16px; padding: 16px;
+      text-align: left; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 12px;
+    }
+    .tab-btn.active { border-color: var(--orange); background: #fff7ed; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(249,115,22,0.15); }
+    .tab-icon { font-size: 1.8rem; }
+    .tab-title { font-weight: 700; font-size: 1.05rem; color: var(--text); }
+    .tab-sub { font-size: 0.8rem; color: var(--muted); }
+
+    /* Main Panel */
+    .panel { background: var(--card); border-radius: 22px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: 1px solid #f1f5f9; }
+    .hidden { display: none !important; }
+
+    /* Difficulty Pills */
+    .diff-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; align-items: center; justify-content: space-between; }
+    .diff-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .diff-btn { padding: 8px 16px; border-radius: 20px; border: 2px solid #e2e8f0; background: #fff; cursor: pointer; font-weight: 600; color: var(--muted); }
+    .diff-btn.active { background: var(--orange); color: #fff; border-color: var(--orange); }
+
+    /* Game Area */
+    .game-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 25px; align-items: start; }
+    @media (max-width: 768px) { .game-grid { grid-template-columns: 1fr; } }
+
+    .question-box {
+      background: #fffaf0; border: 2px dashed #fdba74; border-radius: 20px; padding: 35px 20px;
+      text-align: center;
+    }
+    .q-tag { display: inline-block; background: var(--orange); color: #fff; padding: 5px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; margin-bottom: 15px; }
+    .q-text { font-size: 3.2rem; font-weight: 800; color: var(--text); margin: 15px 0; }
+    .hint-btn { background: var(--purple); color: #fff; border: none; padding: 12px 20px; border-radius: 12px; font-weight: 600; cursor: pointer; margin-top: 15px; width: 100%; }
+    .hint-box { margin-top: 15px; background: #f3e8ff; color: #581c87; padding: 14px; border-radius: 12px; font-size: 0.95rem; text-align: left; line-height: 1.5; }
+
+    /* Options & Keypad */
+    .choices-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+    .choice-btn {
+      padding: 18px; border: none; border-radius: 14px; font-size: 1.4rem; font-weight: 800; color: #fff; cursor: pointer; transition: transform 0.1s;
+    }
+    .choice-btn:active { transform: scale(0.97); }
+    .c0 { background: var(--pink); }
+    .c1 { background: var(--blue); }
+    .c2 { background: var(--green); }
+    .c3 { background: var(--purple); }
+
+    .keypad-box { background: #f8fafc; padding: 16px; border-radius: 16px; border: 1px solid #e2e8f0; }
+    .input-row { display: flex; gap: 8px; margin-bottom: 12px; }
+    .ans-display { flex: 1; background: #fff; border: 2px solid #cbd5e1; border-radius: 10px; padding: 10px; font-size: 1.4rem; font-weight: bold; text-align: center; }
+    .btn-check { background: var(--green); color: #fff; border: none; padding: 0 20px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 1rem; }
+    .btn-del { background: #ef4444; color: #fff; border: none; padding: 0 14px; border-radius: 10px; font-weight: bold; cursor: pointer; }
+    .num-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .num-btn { background: #fff; border: 1px solid #cbd5e1; padding: 12px; border-radius: 10px; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+    .num-btn:hover { background: #e2e8f0; }
+
+    /* Feedback Banner */
+    .feedback { margin-top: 15px; padding: 14px; border-radius: 12px; font-weight: bold; text-align: center; font-size: 1.1rem; }
+    .fb-ok { background: #dcfce7; color: #166534; }
+    .fb-no { background: #fee2e2; color: #991b1b; }
+
+    /* Rhythmic Counting */
+    .rhythm-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+    .rhythm-pill { padding: 10px 18px; border-radius: 12px; border: 2px solid var(--green); background: #fff; color: var(--green); font-weight: bold; cursor: pointer; }
+    .rhythm-pill.active { background: var(--green); color: #fff; }
+    .rhythm-seq { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 25px 0; }
+    .seq-card { width: 70px; height: 70px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; background: #ecfdf5; border: 2px solid #6ee7b7; color: #065f46; }
+    .seq-card.missing { background: #fef3c7; border: 2px dashed #f59e0b; color: #b45309; }
+
+    /* Class Roster & Wheel */
+    .roster-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 25px; }
+    @media (max-width: 768px) { .roster-grid { grid-template-columns: 1fr; } }
+    .wheel-card { background: #eff6ff; border: 2px solid #bfdbfe; border-radius: 20px; padding: 30px; text-align: center; }
+    .selected-student { font-size: 2.2rem; font-weight: 800; color: var(--blue); margin: 25px 0; min-height: 55px; }
+    .btn-pick { background: var(--orange); color: #fff; border: none; padding: 15px 30px; border-radius: 14px; font-size: 1.1rem; font-weight: bold; cursor: pointer; }
+    .student-list { list-style: none; margin-top: 15px; max-height: 320px; overflow-y: auto; }
+    .student-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; }
+    .star-add { background: #fef08a; border: 1px solid #eab308; padding: 5px 10px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+    .del-stu { background: none; border: none; color: #ef4444; cursor: pointer; font-weight: bold; margin-left: 8px; }
+    .footer { text-align: center; margin-top: 25px; color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <div class="brand">
+      <h1>☀️ Reyyan Öğretmen ile Keşif Dünyası</h1>
+      <p>4. Sınıf Eğlenceli Matematik & Sınıf Etkinlikleri Portalı</p>
+    </div>
+    <div class="stats">
+      <div class="badge badge-star">⭐ Sınıf Yıldızı: <span id="totalStars">0</span></div>
+      <div class="badge badge-streak">🔥 Süper Seri: <span id="streakCount">0</span></div>
+      <button class="btn-fs" onclick="toggleFullScreen()">⛶ Tam Ekran</button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('mul', this)">
+      <span class="tab-icon">✖️</span>
+      <div><div class="tab-title">Çarpma Ustası</div><div class="tab-sub">İki Basamaklı Çarpma</div></div>
+    </button>
+    <button class="tab-btn" onclick="switchTab('div', this)">
+      <span class="tab-icon">➗</span>
+      <div><div class="tab-title">Bölme Kaşifi</div><div class="tab-sub">Kalansız & Kalanlı Bölme</div></div>
+    </button>
+    <button class="tab-btn" onclick="switchTab('rhy', this)">
+      <span class="tab-icon">🐸</span>
+      <div><div class="tab-title">Ritmik Sayma</div><div class="tab-sub">6'şar, 7'şer, 8'er, 9'ar</div></div>
+    </button>
+    <button class="tab-btn" onclick="switchTab('cls', this)">
+      <span class="tab-icon">🎡</span>
+      <div><div class="tab-title">Sınıf Listesi</div><div class="tab-sub">Öğrenci Seç & Yıldız Ver</div></div>
+    </button>
+  </div>
+
+  <!-- Math Panel (Multiplication & Division) -->
+  <div id="mathPanel" class="panel">
+    <div class="diff-bar">
+      <div class="diff-group">
+        <button class="diff-btn active" onclick="setDiff('easy', this)">🌱 Kolay</button>
+        <button class="diff-btn" onclick="setDiff('med', this)">🔥 Orta</button>
+        <button class="diff-btn" onclick="setDiff('hard', this)">🚀 Uzman</button>
+      </div>
+      <div>Doğru: <strong id="okCount" style="color:var(--green)">0</strong> | Yanlış: <strong id="noCount" style="color:#ef4444">0</strong></div>
+    </div>
+
+    <div class="game-grid">
+      <div class="question-box">
+        <span class="q-tag" id="qTag">2 BASAMAK × 2 BASAMAK</span>
+        <div class="q-text" id="qText">16 × 17 = ?</div>
+        <p style="color:var(--muted)">Şıklardan seç veya sağdaki tuş takımıyla yaz!</p>
+        <button class="hint-btn" onclick="showHint()">💡 İpucu / Çözüm Adımlarını Göster</button>
+        <div id="hintBox" class="hint-box hidden"></div>
+        <div id="feedbackBox" class="feedback hidden"></div>
+      </div>
+
+      <div>
+        <p style="font-weight:700; margin-bottom:10px; color:var(--muted); font-size:0.85rem;">HIZLI SEÇİM (ŞIKLAR)</p>
+        <div class="choices-grid" id="choicesGrid"></div>
+
+        <div class="keypad-box">
+          <p style="font-weight:700; margin-bottom:8px; color:var(--muted); font-size:0.85rem;">VEYA CEVABI KENDİN YAZ</p>
+          <div class="input-row">
+            <div class="ans-display" id="typedAns">?</div>
+            <button class="btn-del" onclick="clearAns()">⌫</button>
+            <button class="btn-check" onclick="checkTyped()">Kontrol</button>
+          </div>
+          <div class="num-grid">
+            <button class="num-btn" onclick="pressNum(1)">1</button>
+            <button class="num-btn" onclick="pressNum(2)">2</button>
+            <button class="num-btn" onclick="pressNum(3)">3</button>
+            <button class="num-btn" onclick="pressNum(4)">4</button>
+            <button class="num-btn" onclick="pressNum(5)">5</button>
+            <button class="num-btn" onclick="pressNum(6)">6</button>
+            <button class="num-btn" onclick="pressNum(7)">7</button>
+            <button class="num-btn" onclick="pressNum(8)">8</button>
+            <button class="num-btn" onclick="pressNum(9)">9</button>
+            <button class="num-btn" onclick="pressNum(0)">0</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rhythmic Counting Panel -->
+  <div id="rhyPanel" class="panel hidden">
+    <h3 style="margin-bottom:12px;">Ritmik Sayma Atölyesi (Eksik Sayıyı Bul)</h3>
+    <div class="rhythm-controls">
+      <button class="rhythm-pill active" onclick="setStep(6, this)">6'şar Sayma</button>
+      <button class="rhythm-pill" onclick="setStep(7, this)">7'şer Sayma</button>
+      <button class="rhythm-pill" onclick="setStep(8, this)">8'er Sayma</button>
+      <button class="rhythm-pill" onclick="setStep(9, this)">9'ar Sayma</button>
+      <button class="rhythm-pill" onclick="setStep(100, this)">100'er Sayma</button>
+    </div>
+    <div class="rhythm-seq" id="rhythmSeq"></div>
+    <div class="choices-grid" id="rhythmChoices" style="max-width:500px; margin:0 auto;"></div>
+    <div id="rhyFeedback" class="feedback hidden" style="max-width:500px; margin:15px auto 0;"></div>
+  </div>
+
+  <!-- Class Roster Panel -->
+  <div id="clsPanel" class="panel hidden">
+    <div class="roster-grid">
+      <div class="wheel-card">
+        <h3>🎯 Rastgele Öğrenci Seçici</h3>
+        <p style="color:var(--muted); font-size:0.9rem; margin-top:5px;">Tahtaya kalkacak şanslı kaşifi belirle!</p>
+        <div class="selected-student" id="pickedName">---</div>
+        <button class="btn-pick" onclick="pickRandomStudent()">🎲 Öğrenci Seç</button>
+      </div>
+
+      <div>
+        <h3>📋 Sınıf Listesi ve Yıldız Tablosu</h3>
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <input type="text" id="newStudentInput" placeholder="Öğrenci adı yazın..." style="flex:1; padding:10px; border-radius:10px; border:1px solid #cbd5e1;" />
+          <button onclick="addStudent()" style="background:var(--green); color:#fff; border:none; padding:10px 16px; border-radius:10px; font-weight:bold; cursor:pointer;">Ekle</button>
+        </div>
+        <ul class="student-list" id="studentList"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">❤️ 4. Sınıf Öğrencileri İçin Sevgiyle Hazırlandı • Reyyan Öğretmen ile Keşif Dünyası</div>
+</div>
+
+<script>
+  let mode = 'mul';
+  let diff = 'easy';
+  let currentAnswer = 0;
+  let currentHint = '';
+  let typed = '';
+  let stars = parseInt(localStorage.getItem('reyyan_stars') || '0');
+  let streak = 0;
+  let ok = 0, no = 0;
+  let rhyStep = 6, rhyAnswer = 0;
+
+  let students = JSON.parse(localStorage.getItem('reyyan_students') || '[{"name":"Ali","stars":2},{"name":"Zeynep","stars":3},{"name":"Kerem","stars":1},{"name":"Elif","stars":2}]');
+
+  document.getElementById('totalStars').textContent = stars;
+
+  function toggleFullScreen() {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+
+  function switchTab(newMode, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('mathPanel').classList.add('hidden');
+    document.getElementById('rhyPanel').classList.add('hidden');
+    document.getElementById('clsPanel').classList.add('hidden');
+
+    if (newMode === 'mul' || newMode === 'div') {
+      mode = newMode;
+      document.getElementById('mathPanel').classList.remove('hidden');
+      generateMath();
+    } else if (newMode === 'rhy') {
+      document.getElementById('rhyPanel').classList.remove('hidden');
+      generateRhythm();
+    } else {
+      document.getElementById('clsPanel').classList.remove('hidden');
+      renderStudents();
+    }
+  }
+
+  function setDiff(d, btn) {
+    diff = d;
+    document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    generateMath();
+  }
+
+  function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+
+  function generateMath() {
+    typed = '';
+    document.getElementById('typedAns').textContent = '?';
+    document.getElementById('hintBox').classList.add('hidden');
+    document.getElementById('feedbackBox').classList.add('hidden');
+
+    let a, b;
+    if (mode === 'mul') {
+      if (diff === 'easy') { a = rand(11, 25); b = rand(2, 9); document.getElementById('qTag').textContent = '2 BASAMAK × 1 BASAMAK'; }
+      else if (diff === 'med') { a = rand(11, 29); b = rand(11, 25); document.getElementById('qTag').textContent = '2 BASAMAK × 2 BASAMAK'; }
+      else { a = rand(25, 65); b = rand(12, 35); document.getElementById('qTag').textContent = 'UZMAN ÇARPMA'; }
+      currentAnswer = a * b;
+      document.getElementById('qText').textContent = `${a} × ${b} = ?`;
+      currentHint = `1. Adım: ${a} sayısını ${b % 10} ile çarp = ${a * (b % 10)}<br>` +
+                    (b >= 10 ? `2. Adım: ${a} sayısını ${Math.floor(b/10)*10} ile çarp = ${a * Math.floor(b/10)*10}<br>3. Adım: İki sonucu topla = <strong>${currentAnswer}</strong>` : `Sonuç: <strong>${currentAnswer}</strong>`);
+    } else {
+      if (diff === 'easy') { b = rand(3, 9); currentAnswer = rand(11, 25); document.getElementById('qTag').textContent = 'KALANSIZ BÖLME'; }
+      else if (diff === 'med') { b = rand(11, 18); currentAnswer = rand(12, 30); document.getElementById('qTag').textContent = '2 BASAMAKLIYA BÖLME'; }
+      else { b = rand(15, 25); currentAnswer = rand(20, 45); document.getElementById('qTag').textContent = 'UZMAN BÖLME'; }
+      a = b * currentAnswer;
+      document.getElementById('qText').textContent = `${a} ÷ ${b} = ?`;
+      currentHint = `${a} içinde kaç tane ${b} olduğunu bulmak için tahmin yapabilirsin: ${b} × ${currentAnswer} = <strong>${a}</strong>.`;
+    }
+
+    // Generate 4 options
+    let opts = new Set([currentAnswer]);
+    while (opts.size < 4) {
+      let delta = rand(-15, 15);
+      if (delta !== 0 && currentAnswer + delta > 0) opts.add(currentAnswer + delta);
+    }
+    let arr = Array.from(opts).sort(() => Math.random() - 0.5);
+    const grid = document.getElementById('choicesGrid');
+    grid.innerHTML = '';
+    arr.forEach((val, idx) => {
+      const btn = document.createElement('button');
+      btn.className = `choice-btn c${idx}`;
+      btn.textContent = val;
+      btn.onclick = () => submitAnswer(val);
+      grid.appendChild(btn);
+    });
+  }
+
+  function showHint() {
+    const hb = document.getElementById('hintBox');
+    hb.innerHTML = currentHint;
+    hb.classList.remove('hidden');
+  }
+
+  function pressNum(n) {
+    if (typed.length < 5) {
+      typed += n;
+      document.getElementById('typedAns').textContent = typed;
+    }
+  }
+  function clearAns() { typed = ''; document.getElementById('typedAns').textContent = '?'; }
+  function checkTyped() { if (typed !== '') submitAnswer(parseInt(typed)); }
+
+  function submitAnswer(val) {
+    const fb = document.getElementById('feedbackBox');
+    fb.classList.remove('hidden', 'fb-ok', 'fb-no');
+    if (val === currentAnswer) {
+      ok++; streak++; stars++;
+      localStorage.setItem('reyyan_stars', stars);
+      document.getElementById('totalStars').textContent = stars;
+      document.getElementById('streakCount').textContent = streak;
+      document.getElementById('okCount').textContent = ok;
+      fb.classList.add('fb-ok');
+      fb.textContent = '🎉 Harika! Doğru Cevap! +1 Yıldız Kazandın!';
+      setTimeout(generateMath, 1300);
+    } else {
+      no++; streak = 0;
+      document.getElementById('streakCount').textContent = streak;
+      document.getElementById('noCount').textContent = no;
+      fb.classList.add('fb-no');
+      fb.textContent = '❌ Tekrar dene! İpucu butonundan yardım alabilirsin.';
+    }
+  }
+
+  // Rhythmic Counting
+  function setStep(s, btn) {
+    rhyStep = s;
+    document.querySelectorAll('.rhythm-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    generateRhythm();
+  }
+
+  function generateRhythm() {
+    document.getElementById('rhyFeedback').classList.add('hidden');
+    let start = rhyStep * rand(1, 5);
+    let missingIdx = rand(1, 4);
+    const seqBox = document.getElementById('rhythmSeq');
+    seqBox.innerHTML = '';
+
+    for (let i = 0; i < 6; i++) {
+      let val = start + i * rhyStep;
+      const card = document.createElement('div');
+      if (i === missingIdx) {
+        rhyAnswer = val;
+        card.className = 'seq-card missing';
+        card.textContent = '?';
+      } else {
+        card.className = 'seq-card';
+        card.textContent = val;
+      }
+      seqBox.appendChild(card);
+    }
+
+    let opts = new Set([rhyAnswer]);
+    while (opts.size < 4) {
+      let fake = rhyAnswer + rhyStep * rand(-2, 3);
+      if (fake > 0 && fake !== rhyAnswer) opts.add(fake);
+    }
+    const chBox = document.getElementById('rhythmChoices');
+    chBox.innerHTML = '';
+    Array.from(opts).sort(() => Math.random() - 0.5).forEach((v, i) => {
+      const b = document.createElement('button');
+      b.className = `choice-btn c${i}`;
+      b.textContent = v;
+      b.onclick = () => {
+        const fb = document.getElementById('rhyFeedback');
+        fb.classList.remove('hidden', 'fb-ok', 'fb-no');
+        if (v === rhyAnswer) {
+          stars++; localStorage.setItem('reyyan_stars', stars);
+          document.getElementById('totalStars').textContent = stars;
+          fb.classList.add('fb-ok');
+          fb.textContent = '🌟 Süpersin! Örüntüyü doğru tamamladın!';
+          setTimeout(generateRhythm, 1200);
+        } else {
+          fb.classList.add('fb-no');
+          fb.textContent = `❌ ${rhyStep}'şar artırarak tekrar sayalım!`;
+        }
+      };
+      chBox.appendChild(b);
+    });
+  }
+
+  // Class Roster
+  function renderStudents() {
+    const ul = document.getElementById('studentList');
+    ul.innerHTML = '';
+    students.forEach((s, idx) => {
+      const li = document.createElement('li');
+      li.className = 'student-item';
+      li.innerHTML = `<span><strong>${s.name}</strong> — ⭐ ${s.stars}</span>
+        <div>
+          <button class="star-add" onclick="giveStar(${idx})">+1 ⭐</button>
+          <button class="del-stu" onclick="delStudent(${idx})">✕</button>
+        </div>`;
+      ul.appendChild(li);
+    });
+    localStorage.setItem('reyyan_students', JSON.stringify(students));
+  }
+
+  function addStudent() {
+    const inp = document.getElementById('newStudentInput');
+    if (inp.value.trim()) {
+      students.push({ name: inp.value.trim(), stars: 0 });
+      inp.value = '';
+      renderStudents();
+    }
+  }
+  function giveStar(idx) { students[idx].stars++; renderStudents(); }
+  function delStudent(idx) { students.splice(idx, 1); renderStudents(); }
+
+  function pickRandomStudent() {
+    if (students.length === 0) return;
+    const disp = document.getElementById('pickedName');
+    let count = 0;
+    const interval = setInterval(() => {
+      disp.textContent = students[Math.floor(Math.random() * students.length)].name;
+      count++;
+      if (count > 12) clearInterval(interval);
+    }, 80);
+  }
+
+  generateMath();
+</script>
+</body>
+</html>

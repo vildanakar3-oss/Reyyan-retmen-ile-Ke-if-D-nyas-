@@ -1,1 +1,0 @@
-# Reyyan-retmen-ile-Ke-if-D-nyas-
